@@ -176,7 +176,9 @@ aside.panel{position:sticky;top:calc(16px + env(safe-area-inset-top,0px));backgr
 #cResult.on{display:grid}
 #oResult{display:none;margin-top:48px;grid-template-columns:minmax(0,1fr) 360px;gap:32px;align-items:start}
 #oResult.on{display:grid}
-@media (max-width:880px){#cResult.on,#oResult.on{grid-template-columns:minmax(0,1fr) 300px;gap:16px}}
+#tResult{display:none;margin-top:48px;grid-template-columns:minmax(0,1fr) 360px;gap:32px;align-items:start}
+#tResult.on{display:grid}
+@media (max-width:880px){#cResult.on,#oResult.on,#tResult.on{grid-template-columns:minmax(0,1fr) 300px;gap:16px}}
 
 /* Lightbox */
 .lb{position:fixed;inset:0;z-index:50;background:rgba(10,14,26,.86);display:none;flex-direction:column;
@@ -225,8 +227,14 @@ aside.panel{position:sticky;top:calc(16px + env(safe-area-inset-top,0px));backgr
     </div></a>
     <a class="tool" href="#certs"><div class="card">
       <span class="fmt">DOCX в DOCX</span>
-      <h2>Протокол в удостоверения для охраны труда</h2>
-      <p>Делает удостоверения по охране труда для всех, кто сдал, прямо из протоколов Word: работы на высоте и другие программы.</p>
+      <h2>Протокол в удостоверения для высоты</h2>
+      <p>Делает удостоверения по работам на высоте для всех, кто сдал, прямо из протоколов Word.</p>
+      <span class="open">Открыть формирование</span>
+    </div></a>
+    <a class="tool" href="#ot"><div class="card">
+      <span class="fmt">DOCX в DOCX</span>
+      <h2>Протокол в удостоверения Охрана труда</h2>
+      <p>Делает удостоверения по программам охраны труда из протокола Word. Введите первый номер — остальные проставятся по порядку.</p>
       <span class="open">Открыть формирование</span>
     </div></a>
     <a class="tool" href="#oop"><div class="card">
@@ -471,8 +479,8 @@ aside.panel{position:sticky;top:calc(16px + env(safe-area-inset-top,0px));backgr
 <div class="wrap view" id="view-certs" hidden>
   <a class="back" href="#">← Все инструменты</a>
   <header>
-    <h1>Протокол в удостоверения для охраны труда</h1>
-    <p>Загрузите один или несколько протоколов Word по охране труда. Для каждого, кто сдал на «Уд.», получится удостоверение по образцу академии: номер, ФИО, должность, организация, даты и основание заполнятся сами. Для работ на высоте — с группой и допуском, для других программ — удостоверение о повышении квалификации с номерами по порядку.</p>
+    <h1>Протокол в удостоверения для высоты</h1>
+    <p>Загрузите один или несколько протоколов Word по работам на высоте. Для каждого, кто сдал на «Уд.», получится удостоверение по образцу академии: номер, ФИО, должность, организация, даты, группа и основание заполнятся сами.</p>
   </header>
 
   <div class="drop" id="cDrop">
@@ -498,11 +506,6 @@ aside.panel{position:sticky;top:calc(16px + env(safe-area-inset-top,0px));backgr
         <span class="lbl">Организация в удостоверении</span>
         <div class="hint" style="margin:-4px 0 12px">Сокращается из «Места работы» в протоколе. Поправьте, если нужно, например «ООО «СМУ 8»». Исправления запоминаются.</div>
         <div id="cOrgs"></div>
-      </div>
-      <div class="field" id="cNumField" hidden>
-        <label for="cNum">Первый номер удостоверения</label>
-        <div class="hint" style="margin:-4px 0 12px">Для программ не по высоте номер удостоверения не берётся из протокола: впишите первый, например 034_ОТ_457, — остальные проставятся по порядку. Последний номер запоминается.</div>
-        <input type="text" id="cNum" class="full">
       </div>
       <div class="field row2">
         <div><label for="cTheory">Теория, ч</label><input type="text" id="cTheory" inputmode="numeric" value="16"></div>
@@ -549,6 +552,44 @@ aside.panel{position:sticky;top:calc(16px + env(safe-area-inset-top,0px));backgr
       <button class="go" id="oGo" type="button">Скачать удостоверения</button>
       <p class="done" id="oDone" role="status" aria-live="polite"></p>
       <button class="again" id="oAgain" type="button">Загрузить другие протоколы</button>
+    </aside>
+  </section>
+</div>
+
+<div class="wrap view" id="view-ot" hidden>
+  <a class="back" href="#">← Все инструменты</a>
+  <header>
+    <h1>Протокол в удостоверения Охрана труда</h1>
+    <p>Загрузите протокол по любой программе охраны труда (кроме работ на высоте — для них есть отдельная кнопка). Введите первый номер удостоверения — остальные проставятся автоматически по порядку. Для каждого, кто сдал на «Уд.», получится удостоверение о повышении квалификации по образцу академии.</p>
+  </header>
+
+  <div class="drop" id="tDrop">
+    <input type="file" id="tFile" multiple accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+    <label for="tFile">
+      <span class="big">Перетащите сюда протоколы</span>
+      <span class="small">Файлы .docx, можно сразу несколько</span>
+      <span class="pick">Выбрать файлы</span>
+    </label>
+  </div>
+  <p class="status" id="tStatus" role="status" aria-live="polite"></p>
+
+  <section id="tResult" aria-label="Результат">
+    <div>
+      <div class="step-h"><span class="n">2</span><h2>Проверьте удостоверения</h2></div>
+      <p class="meta" id="tMeta"></p>
+      <div class="tbl-wrap" id="tTable"></div>
+      <div class="warns" id="tWarns" hidden></div>
+    </div>
+    <aside class="panel">
+      <div class="step-h"><span class="n">3</span><h2>Данные для удостоверений</h2></div>
+      <div class="field">
+        <label for="tNum">Первый номер удостоверения</label>
+        <div class="hint" style="margin:-4px 0 12px">Например 034_ОТ_457 или просто 457 — номера проставятся автоматически: 034_ОТ_457, 034_ОТ_458, 034_ОТ_459… Последний номер запоминается в этом браузере.</div>
+        <input type="text" id="tNum" class="full">
+      </div>
+      <button class="go" id="tGo" type="button">Скачать удостоверения</button>
+      <p class="done" id="tDone" role="status" aria-live="polite"></p>
+      <button class="again" id="tAgain" type="button">Загрузить другие протоколы</button>
     </aside>
   </section>
 </div>
@@ -1863,12 +1904,12 @@ $('again').onclick = () => fileIn.click();
 <script>
 /* ===== Router ===== */
 (function(){
-  const views = { '': 'view-home', scorm: 'view-scorm', moodle: 'view-moodle', reestr: 'view-reestr', protocols: 'view-protocols', certs: 'view-certs', oop: 'view-oop' };
+  const views = { '': 'view-home', scorm: 'view-scorm', moodle: 'view-moodle', reestr: 'view-reestr', protocols: 'view-protocols', certs: 'view-certs', oop: 'view-oop', ot: 'view-ot' };
   function route(){
     const key = location.hash.replace(/^#/, '');
     const id = views[key] || 'view-home';
     document.querySelectorAll('.view').forEach(v => { v.hidden = v.id !== id; });
-    document.title = { 'view-scorm': 'Презентация в SCORM', 'view-moodle': 'Реестр в CSV для Moodle', 'view-reestr': 'Заявка в реестр', 'view-protocols': 'Реестр в протоколы', 'view-certs': 'Протокол в удостоверения для охраны труда', 'view-oop': 'Протокол в удостоверения ОПП' }[id] || 'Инструменты для Moodle';
+    document.title = { 'view-scorm': 'Презентация в SCORM', 'view-moodle': 'Реестр в CSV для Moodle', 'view-reestr': 'Заявка в реестр', 'view-protocols': 'Реестр в протоколы', 'view-certs': 'Протокол в удостоверения для высоты', 'view-oop': 'Протокол в удостоверения ОПП', 'view-ot': 'Протокол в удостоверения Охрана труда' }[id] || 'Инструменты для Moodle';
     window.scrollTo(0, 0);
     window.dispatchEvent(new Event('resize'));
   }
@@ -2875,7 +2916,7 @@ const clean = v => String(v == null ? '' : v).replace(/\u00a0/g, ' ').replace(/\
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const xesc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const MONTHS_GEN = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
-const LS_ORG = 'certOrg', LS_H = 'certHours', LS_PK = 'certPkNum';
+const LS_ORG = 'certOrg', LS_H = 'certHours';
 const load = k => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } };
 const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 function plural(n, one, few, many){ const a = n % 10, b = n % 100; if (a === 1 && b !== 11) return one; if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return few; return many; }
@@ -2959,20 +3000,7 @@ function orgFor(place){
 const fileSafe = s => s.replace(/["«»]/g, '').replace(/[^0-9A-Za-zА-Яа-яЁё]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
 function certFile(it){
   const parts = it.fio.split(' ');
-  if (it.kind === 'pk') return `Уд._ОТ_${fileSafe(parts[0] || it.fio)}.docx`;
   return `Уд_${it.code}_гр_${it.group}_${parts.map(fileSafe).join('_')}_${fileSafe(orgFor(it.place))}.docx`;
-}
-function parseNumStart(v){
-  const m = clean(v).match(/^(.*?)[\s_\-]?(\d+)$/);
-  if (!m || !m[2]) return null;
-  const pref = clean(m[1]).replace(/[\s_\-]+$/, '');
-  return { prefix: pref ? pref + '_' : '034_ОТ_', start: parseInt(m[2], 10) };
-}
-function pkNums(){
-  const s = parseNumStart($('cNum').value);
-  let i = 0;
-  for (const it of items) if (it.kind === 'pk') it.certNum = s ? s.prefix + (s.start + i++) : '';
-  return s;
 }
 
 function renderOrgs(){
@@ -2988,15 +3016,9 @@ function renderOrgs(){
 }
 function render(){
   document.querySelectorAll('#cOrgs input').forEach(inp => inp.classList.toggle('need', !clean(inp.value)));
-  pkNums();
   let html = '<table><thead><tr><th scope="col">Удостоверение №</th><th scope="col">ФИО</th><th scope="col">Должность</th><th scope="col">Организация</th><th scope="col">Группа</th><th scope="col">Выдано</th><th scope="col">Действительно до</th><th scope="col">Основание</th></tr></thead><tbody>';
   for (const it of items){
-    const numCell = it.kind === 'pk'
-      ? (it.certNum ? esc(it.certNum) : '<span class="bad">введите номер</span>')
-      : (it.reg ? esc(it.reg) : 'нет номера');
-    const groupCell = it.kind === 'pk' ? '—' : it.group;
-    const validCell = it.kind === 'pk' ? '—' : (it.date ? fmt(addYears(it.date, YEARS[it.group])) : '—');
-    html += `<tr><td${(it.kind === 'pk' ? !it.certNum : !it.reg) ? ' class="bad"' : ''}>${numCell}</td><td>${esc(it.fio)}</td><td>${esc(it.pos)}</td><td>${esc(orgFor(it.place)) || '<span style="color:var(--err)">не указана</span>'}</td><td>${groupCell}</td><td>${it.date ? fmt(it.date) : '—'}</td><td>${validCell}</td><td>№ ${esc(it.num)}${it.pdate ? ' от ' + fmt(it.pdate) : ''}</td></tr>`;
+    html += `<tr><td${it.reg ? '' : ' class="bad"'}>${it.reg ? esc(it.reg) : 'нет номера'}</td><td>${esc(it.fio)}</td><td>${esc(it.pos)}</td><td>${esc(orgFor(it.place)) || '<span style="color:var(--err)">не указана</span>'}</td><td>${it.group}</td><td>${it.date ? fmt(it.date) : '—'}</td><td>${it.date ? fmt(addYears(it.date, YEARS[it.group])) : '—'}</td><td>№ ${esc(it.num)}${it.pdate ? ' от ' + fmt(it.pdate) : ''}</td></tr>`;
   }
   $('cTable').innerHTML = html + '</tbody></table>';
   $('cMeta').textContent = `${items.length} ${plural(items.length, 'удостоверение', 'удостоверения', 'удостоверений')}.`;
@@ -3015,31 +3037,7 @@ function tpl(){
   }
   return tplP;
 }
-let tplOopP = null;
-function tplOop(){
-  if (!tplOopP){
-    const b = atob(document.getElementById('tplOopDocx').textContent.trim());
-    const a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
-    tplOopP = JSZip.loadAsync(a.buffer);
-  }
-  return tplOopP;
-}
-function protoLine(num, d){ return d ? `Протокол № ${num} от «${d.d}» ${MONTHS_GEN[d.m - 1]} ${d.y} года` : `Протокол № ${num}`; }
-async function makePk(it){
-  const src = await tplOop();
-  const zip = new JSZip();
-  for (const f of Object.keys(src.files)) if (!src.files[f].dir) zip.file(f, await src.file(f).async('uint8array'));
-  const map = {
-    NUM: it.certNum || '', FIO: it.fio, PROG: it.prog || '', VOLUME: it.volume || '',
-    ISSUE: fmt(it.date) + ' г.', PLINE: protoLine(it.num, it.pdate || it.date)
-  };
-  let xml = await src.file('word/document.xml').async('string');
-  xml = xml.replace(/\{\{([A-Z]+)\}\}/g, (m, k) => map[k] !== undefined ? xesc(map[k]) : m);
-  zip.file('word/document.xml', xml);
-  return zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE', compressionOptions: { level: 6 } });
-}
 async function makeCert(it){
-  if (it.kind === 'pk') return makePk(it);
   const src = await tpl();
   const zip = new JSZip();
   for (const f of Object.keys(src.files)) if (!src.files[f].dir) zip.file(f, await src.file(f).async('uint8array'));
@@ -3066,31 +3064,21 @@ async function handle(files){
   for (const f of files){
     try {
       const p = await readProtocol(f);
+      if (!p.isHeight){ warns0.push(`${esc(f.name)}: это не программа работ на высоте, удостоверения для неё не настроены.`); continue; }
+      if (!p.group || !ADMIT[p.group]){ warns0.push(`${esc(f.name)}: в названии программы не найдена группа (1, 2 или 3), файл пропущен.`); continue; }
       if (!p.people.length){ warns0.push(`${esc(f.name)}: в таблице протокола нет слушателей.`); continue; }
-      if (p.isHeight){
-        if (!p.group || !ADMIT[p.group]){ warns0.push(`${esc(f.name)}: в названии программы не найдена группа (1, 2 или 3), файл пропущен.`); continue; }
-      } else {
-        if (!p.prog) warns0.push(`${esc(f.name)}: не удалось определить программу обучения, в удостоверении она останется пустой.`);
-        if (!p.volume) warns0.push(`${esc(f.name)}: не найден объём часов программы, строка «в объеме …» останется пустой.`);
-      }
       for (const person of p.people){
         if (/неуд/i.test(person.res)){ warns0.push(`${esc(person.fio)} (протокол № ${esc(p.num)}): результат «Неуд.», удостоверение не делается.`); continue; }
         const date = person.date || p.pdate;
         if (!date){ warns0.push(`${esc(person.fio)}: нет даты проверки, пропущен.`); continue; }
-        if (p.isHeight && !person.reg) warns0.push(`${esc(person.fio)}: в протоколе нет регистрационного номера, номер удостоверения будет пустым.`);
-        items.push(Object.assign({}, person, { fio: clean(person.fio), date, num: p.num, pdate: p.pdate, group: p.isHeight ? p.group : null, code: p.code, kind: p.isHeight ? 'height' : 'pk', prog: p.prog, volume: p.volume }));
+        if (!person.reg) warns0.push(`${esc(person.fio)}: в протоколе нет регистрационного номера, номер удостоверения будет пустым.`);
+        items.push(Object.assign({}, person, { fio: clean(person.fio), date, num: p.num, pdate: p.pdate, group: p.group, code: p.code }));
       }
     } catch (e) {
       console.error(e); warns0.push(`${esc(f.name)}: не получилось прочитать (${esc(e.message || e)}).`);
     }
   }
   if (!items.length && !warns0.length) warns0.push('В протоколах не нашлось ни одного слушателя.');
-  const pkCount = items.filter(i => i.kind === 'pk').length;
-  $('cNumField').hidden = !pkCount;
-  if (pkCount && !$('cNum').value){
-    const sv = load(LS_PK);
-    if (sv.prefix && sv.next) $('cNum').value = sv.prefix + sv.next;
-  }
   renderOrgs(); render();
   $('cDone').textContent = ''; $('cDone').className = 'done';
   $('cResult').classList.add('on');
@@ -3104,7 +3092,6 @@ const drop = $('cDrop'), fileIn = $('cFile');
 drop.addEventListener('drop', e => { if (e.dataTransfer.files.length) handle(e.dataTransfer.files); });
 fileIn.addEventListener('change', () => { if (fileIn.files.length) handle(fileIn.files); fileIn.value = ''; });
 ['cTheory','cPractice'].forEach(id => $(id).addEventListener('input', () => { store(LS_H, { t: clean($('cTheory').value), p: clean($('cPractice').value) }); }));
-$('cNum').addEventListener('input', render);
 $('cAgain').onclick = () => fileIn.click();
 
 $('cGo').onclick = async () => {
@@ -3112,14 +3099,7 @@ $('cGo').onclick = async () => {
   if (!items.length){ done.className = 'done err'; done.textContent = 'Нет ни одного удостоверения для скачивания.'; return; }
   const empty = document.querySelector('#cOrgs input.need');
   if (empty){ done.className = 'done err'; done.textContent = 'Впишите организацию для удостоверений.'; empty.focus(); return; }
-  const pkItems = items.filter(i => i.kind === 'pk');
-  let ns = null;
-  if (pkItems.length){
-    ns = parseNumStart($('cNum').value);
-    if (!ns){ done.className = 'done err'; done.textContent = 'Впишите первый номер удостоверения для программ не по высоте.'; $('cNum').focus(); return; }
-  }
   go.disabled = true; done.className = 'done'; done.textContent = 'Собираю удостоверения…';
-  if (ns){ let i = 0; for (const it of items) if (it.kind === 'pk') it.certNum = ns.prefix + (ns.start + i++); }
   try {
     let blob, filename;
     if (items.length === 1){
@@ -3151,7 +3131,6 @@ $('cGo').onclick = async () => {
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 60000);
     }
-    if (ns) store(LS_PK, { prefix: ns.prefix, next: ns.start + pkItems.length });
     done.className = 'done ok';
     done.textContent = `Готово: ${filename}, ${items.length} ${plural(items.length, 'удостоверение', 'удостоверения', 'удостоверений')}.`;
   } catch (e) {
@@ -3164,7 +3143,7 @@ window.__certs = { readProtocol, handle, makeCert, items: () => items };
 </script>
 <script type="text/plain" id="tplOopDocx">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</script>
 <script>
-/* ===== Protocol (.docx) → ОПП certificates (.docx) ===== */
+/* ===== Protocol (.docx) → qualification certificates (.docx): ОПП and Охрана труда ===== */
 (function(){
 "use strict";
 const $ = id => document.getElementById(id);
@@ -3173,14 +3152,11 @@ const clean = v => String(v == null ? '' : v).replace(/\u00a0/g, ' ').replace(/\
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const xesc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const MONTHS_GEN = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
-const LS_NUM = 'oopNum';
 const load = k => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } };
 const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 function plural(n, one, few, many){ const a = n % 10, b = n % 100; if (a === 1 && b !== 11) return one; if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return few; return many; }
 
-let items = [], warns0 = [];
-
-/* ---------- Reading protocol ---------- */
+/* ---------- Shared protocol reading ---------- */
 function paraText(p){ return Array.from(p.getElementsByTagNameNS(WNS, 't')).map(t => t.textContent).join(''); }
 function parseDate(t){ const m = clean(t).match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/); return m ? { d: +m[1], m: +m[2], y: +m[3] } : null; }
 const fmt = x => String(x.d).padStart(2,'0') + '.' + String(x.m).padStart(2,'0') + '.' + x.y;
@@ -3220,38 +3196,7 @@ async function readProtocol(file){
   return { file: file.name, num: h[1], pdate, prog, volume, people };
 }
 
-/* ---------- Building ---------- */
-const fileSafe = s => s.replace(/["«»]/g, '').replace(/[^0-9A-Za-zА-Яа-яЁё]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
-function certFile(it){
-  const parts = it.fio.split(' ');
-  return `Уд._ОПП_${fileSafe(parts[0] || it.fio)}.docx`;
-}
-function protoLine(num, d){ return d ? `Протокол № ${num} от «${d.d}» ${MONTHS_GEN[d.m - 1]} ${d.y} года` : `Протокол № ${num}`; }
-function parseNumStart(v){
-  const m = clean(v).match(/^(.*?)[\s_\-]?(\d+)$/);
-  if (!m || !m[2]) return null;
-  const pref = clean(m[1]).replace(/[\s_\-]+$/, '');
-  return { prefix: pref ? pref + '_' : '034_ОТ_', start: parseInt(m[2], 10) };
-}
-function nums(){
-  const s = parseNumStart($('oNum').value);
-  let i = 0;
-  for (const it of items) it.certNum = s ? s.prefix + (s.start + i++) : '';
-  return s;
-}
-function render(){
-  nums();
-  let html = '<table><thead><tr><th scope="col">Удостоверение №</th><th scope="col">ФИО</th><th scope="col">Должность</th><th scope="col">Организация</th><th scope="col">Выдано</th><th scope="col">Основание</th></tr></thead><tbody>';
-  for (const it of items){
-    html += `<tr><td${it.certNum ? '' : ' class="bad"'}>${it.certNum ? esc(it.certNum) : 'введите номер'}</td><td>${esc(it.fio)}</td><td>${esc(it.pos)}</td><td>${esc(it.place)}</td><td>${it.date ? fmt(it.date) : '—'}</td><td>${protoLine(esc(it.num), it.pdate || it.date)}</td></tr>`;
-  }
-  $('oTable').innerHTML = html + '</tbody></table>';
-  $('oMeta').textContent = `${items.length} ${plural(items.length, 'удостоверение', 'удостоверения', 'удостоверений')}.`;
-  const wb = $('oWarns');
-  if (warns0.length){ wb.hidden = false; wb.innerHTML = '<h3>Обратите внимание</h3><ul>' + warns0.map(x => `<li>${x}</li>`).join('') + '</ul>'; }
-  else { wb.hidden = true; wb.innerHTML = ''; }
-}
-
+/* ---------- Shared certificate building ---------- */
 let tplP = null;
 function tpl(){
   if (!tplP){
@@ -3261,7 +3206,15 @@ function tpl(){
   }
   return tplP;
 }
-async function makeCert(it){
+function protoLine(num, d){ return d ? `Протокол № ${num} от «${d.d}» ${MONTHS_GEN[d.m - 1]} ${d.y} года` : `Протокол № ${num}`; }
+const fileSafe = s => s.replace(/["«»]/g, '').replace(/[^0-9A-Za-zА-Яа-яЁё]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
+function parseNumStart(v){
+  const m = clean(v).match(/^(.*?)[\s_\-]?(\d+)$/);
+  if (!m || !m[2]) return null;
+  const pref = clean(m[1]).replace(/[\s_\-]+$/, '');
+  return { prefix: pref ? pref + '_' : '034_ОТ_', start: parseInt(m[2], 10) };
+}
+async function makeDocx(it){
   const src = await tpl();
   const zip = new JSZip();
   for (const f of Object.keys(src.files)) if (!src.files[f].dir) zip.file(f, await src.file(f).async('uint8array'));
@@ -3275,92 +3228,124 @@ async function makeCert(it){
   return zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE', compressionOptions: { level: 6 } });
 }
 
-function setStatus(t, err){ const s = $('oStatus'); s.textContent = t; s.className = 'status' + (err ? ' err' : ''); }
-async function handle(files){
-  files = Array.from(files).filter(f => /\.docx$/i.test(f.name));
-  if (!files.length){ setStatus('Нужны протоколы в формате .docx.', true); return; }
-  setStatus('Читаю ' + files.length + ' ' + plural(files.length, 'файл', 'файла', 'файлов') + '…');
-  items = []; warns0 = [];
-  for (const f of files){
-    try {
-      const p = await readProtocol(f);
-      if (!p.people.length){ warns0.push(`${esc(f.name)}: в таблице протокола нет слушателей.`); continue; }
-      if (!p.prog) warns0.push(`${esc(f.name)}: не удалось определить программу обучения, в удостоверении она останется пустой.`);
-      if (!p.volume) warns0.push(`${esc(f.name)}: не найден объём часов программы, строка «в объеме …» останется пустой.`);
-      for (const person of p.people){
-        if (/неуд/i.test(person.res)){ warns0.push(`${esc(person.fio)} (протокол № ${esc(p.num)}): результат «Неуд.», удостоверение не делается.`); continue; }
-        const date = person.date || p.pdate;
-        if (!date){ warns0.push(`${esc(person.fio)}: нет даты проверки, пропущен.`); continue; }
-        items.push(Object.assign({}, person, { fio: clean(person.fio), date, num: p.num, pdate: p.pdate, prog: p.prog, volume: p.volume }));
-      }
-    } catch (e) {
-      console.error(e); warns0.push(`${esc(f.name)}: не получилось прочитать (${esc(e.message || e)}).`);
-    }
+/* ---------- One controller per button ---------- */
+function controller(cfg){
+  // cfg: { p: id prefix ('o'|'t'), filePrefix, ls, code }
+  const g = id => $(cfg.p + id);
+  let items = [], warns0 = [];
+
+  function certFile(it){
+    const parts = it.fio.split(' ');
+    return `${cfg.filePrefix}${fileSafe(parts[0] || it.fio)}.docx`;
   }
-  if (!items.length && !warns0.length) warns0.push('В протоколах не нашлось ни одного слушателя.');
-  const sv = load(LS_NUM);
-  if (!$('oNum').value && sv.prefix && sv.next) $('oNum').value = sv.prefix + sv.next;
-  render();
-  $('oDone').textContent = ''; $('oDone').className = 'done';
-  $('oResult').classList.add('on');
-  setStatus(items.length ? 'Готово: протоколы прочитаны.' : 'Удостоверения не получились, причины ниже.', !items.length);
-  $('oResult').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  function nums(){
+    const s = parseNumStart(g('Num').value);
+    let i = 0;
+    for (const it of items) it.certNum = s ? s.prefix + (s.start + i++) : '';
+    return s;
+  }
+  function render(){
+    nums();
+    let html = '<table><thead><tr><th scope="col">Удостоверение №</th><th scope="col">ФИО</th><th scope="col">Должность</th><th scope="col">Организация</th><th scope="col">Выдано</th><th scope="col">Основание</th></tr></thead><tbody>';
+    for (const it of items){
+      html += `<tr><td${it.certNum ? '' : ' class="bad"'}>${it.certNum ? esc(it.certNum) : 'введите номер'}</td><td>${esc(it.fio)}</td><td>${esc(it.pos)}</td><td>${esc(it.place)}</td><td>${it.date ? fmt(it.date) : '—'}</td><td>${protoLine(esc(it.num), it.pdate || it.date)}</td></tr>`;
+    }
+    g('Table').innerHTML = html + '</tbody></table>';
+    g('Meta').textContent = `${items.length} ${plural(items.length, 'удостоверение', 'удостоверения', 'удостоверений')}.`;
+    const wb = g('Warns');
+    if (warns0.length){ wb.hidden = false; wb.innerHTML = '<h3>Обратите внимание</h3><ul>' + warns0.map(x => `<li>${x}</li>`).join('') + '</ul>'; }
+    else { wb.hidden = true; wb.innerHTML = ''; }
+  }
+  function setStatus(t, err){ const s = g('Status'); s.textContent = t; s.className = 'status' + (err ? ' err' : ''); }
+  async function handle(files){
+    files = Array.from(files).filter(f => /\.docx$/i.test(f.name));
+    if (!files.length){ setStatus('Нужны протоколы в формате .docx.', true); return; }
+    setStatus('Читаю ' + files.length + ' ' + plural(files.length, 'файл', 'файла', 'файлов') + '…');
+    items = []; warns0 = [];
+    for (const f of files){
+      try {
+        const p = await readProtocol(f);
+        if (!p.people.length){ warns0.push(`${esc(f.name)}: в таблице протокола нет слушателей.`); continue; }
+        if (!p.prog) warns0.push(`${esc(f.name)}: не удалось определить программу обучения, в удостоверении она останется пустой.`);
+        if (!p.volume) warns0.push(`${esc(f.name)}: не найден объём часов программы, строка «в объеме …» останется пустой.`);
+        for (const person of p.people){
+          if (/неуд/i.test(person.res)){ warns0.push(`${esc(person.fio)} (протокол № ${esc(p.num)}): результат «Неуд.», удостоверение не делается.`); continue; }
+          const date = person.date || p.pdate;
+          if (!date){ warns0.push(`${esc(person.fio)}: нет даты проверки, пропущен.`); continue; }
+          items.push(Object.assign({}, person, { fio: clean(person.fio), date, num: p.num, pdate: p.pdate, prog: p.prog, volume: p.volume }));
+        }
+      } catch (e) {
+        console.error(e); warns0.push(`${esc(f.name)}: не получилось прочитать (${esc(e.message || e)}).`);
+      }
+    }
+    if (!items.length && !warns0.length) warns0.push('В протоколах не нашлось ни одного слушателя.');
+    const sv = load(cfg.ls);
+    if (!g('Num').value && sv.prefix && sv.next) g('Num').value = sv.prefix + sv.next;
+    render();
+    g('Done').textContent = ''; g('Done').className = 'done';
+    g('Result').classList.add('on');
+    setStatus(items.length ? 'Готово: протоколы прочитаны.' : 'Удостоверения не получились, причины ниже.', !items.length);
+    g('Result').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  const drop = g('Drop'), fileIn = g('File');
+  ['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => { if (e.dataTransfer.files.length) handle(e.dataTransfer.files); });
+  fileIn.addEventListener('change', () => { if (fileIn.files.length) handle(fileIn.files); fileIn.value = ''; });
+  g('Num').addEventListener('input', render);
+  g('Again').onclick = () => fileIn.click();
+
+  g('Go').onclick = async () => {
+    const done = g('Done'), go = g('Go');
+    if (!items.length){ done.className = 'done err'; done.textContent = 'Нет ни одного удостоверения для скачивания.'; return; }
+    const s = nums();
+    if (!s){ done.className = 'done err'; done.textContent = 'Впишите первый номер удостоверения.'; g('Num').focus(); return; }
+    go.disabled = true; done.className = 'done'; done.textContent = 'Собираю удостоверения…';
+    try {
+      let blob, filename;
+      if (items.length === 1){
+        blob = new Blob([await makeDocx(items[0])], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+        filename = certFile(items[0]);
+      } else {
+        const out = new JSZip(); const used = new Set();
+        for (const it of items){
+          let name = certFile(it), k = 2;
+          while (used.has(name)) name = certFile(it).replace(/\.docx$/, `_${k++}.docx`);
+          used.add(name); out.file(name, await makeDocx(it));
+        }
+        blob = await out.generateAsync({ type: 'blob', compression: 'STORE', mimeType: 'application/zip' });
+        const first = items[0].certNum, last = items[items.length - 1].certNum;
+        filename = first === last ? `Удостоверения_${cfg.code}_${first}.zip` : `Удостоверения_${cfg.code}_${first}-${last}.zip`;
+      }
+      const dl = await window.__dlP;
+      let saved = false;
+      if (dl){
+        try { await dl.save({ filename, data: blob }); saved = true; }
+        catch (e) {
+          if (e && e.code === 'declined'){ done.textContent = 'Сохранение отменено.'; return; }
+          if (e && e.code === 'rate_limited'){ done.textContent = 'Окно сохранения уже открыто.'; return; }
+        }
+      }
+      if (!saved){
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      }
+      store(cfg.ls, { prefix: s.prefix, next: s.start + items.length });
+      done.className = 'done ok';
+      done.textContent = `Готово: ${filename}, ${items.length} ${plural(items.length, 'удостоверение', 'удостоверения', 'удостоверений')}.`;
+    } catch (e) {
+      console.error(e); done.className = 'done err'; done.textContent = 'Не удалось собрать удостоверения: ' + (e && e.message ? e.message : e);
+    } finally { go.disabled = false; }
+  };
+
+  return { readProtocol, handle, makeDocx, items: () => items };
 }
 
-const drop = $('oDrop'), fileIn = $('oFile');
-['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
-['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
-drop.addEventListener('drop', e => { if (e.dataTransfer.files.length) handle(e.dataTransfer.files); });
-fileIn.addEventListener('change', () => { if (fileIn.files.length) handle(fileIn.files); fileIn.value = ''; });
-$('oNum').addEventListener('input', render);
-$('oAgain').onclick = () => fileIn.click();
-
-$('oGo').onclick = async () => {
-  const done = $('oDone'), go = $('oGo');
-  if (!items.length){ done.className = 'done err'; done.textContent = 'Нет ни одного удостоверения для скачивания.'; return; }
-  const s = nums();
-  if (!s){ done.className = 'done err'; done.textContent = 'Впишите первый номер удостоверения.'; $('oNum').focus(); return; }
-  go.disabled = true; done.className = 'done'; done.textContent = 'Собираю удостоверения…';
-  try {
-    let blob, filename;
-    if (items.length === 1){
-      blob = new Blob([await makeCert(items[0])], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
-      filename = certFile(items[0]);
-    } else {
-      const out = new JSZip(); const used = new Set();
-      for (const it of items){
-        let name = certFile(it), k = 2;
-        while (used.has(name)) name = certFile(it).replace(/\.docx$/, `_${k++}.docx`);
-        used.add(name); out.file(name, await makeCert(it));
-      }
-      blob = await out.generateAsync({ type: 'blob', compression: 'STORE', mimeType: 'application/zip' });
-      const first = items[0].certNum, last = items[items.length - 1].certNum;
-      filename = first === last ? `Удостоверения_ОПП_${first}.zip` : `Удостоверения_ОПП_${first}-${last}.zip`;
-    }
-    const dl = await window.__dlP;
-    let saved = false;
-    if (dl){
-      try { await dl.save({ filename, data: blob }); saved = true; }
-      catch (e) {
-        if (e && e.code === 'declined'){ done.textContent = 'Сохранение отменено.'; return; }
-        if (e && e.code === 'rate_limited'){ done.textContent = 'Окно сохранения уже открыто.'; return; }
-      }
-    }
-    if (!saved){
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = filename;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-    }
-    store(LS_NUM, { prefix: s.prefix, next: s.start + items.length });
-    done.className = 'done ok';
-    done.textContent = `Готово: ${filename}, ${items.length} ${plural(items.length, 'удостоверение', 'удостоверения', 'удостоверений')}.`;
-  } catch (e) {
-    console.error(e); done.className = 'done err'; done.textContent = 'Не удалось собрать удостоверения: ' + (e && e.message ? e.message : e);
-  } finally { go.disabled = false; }
-};
-
-window.__oop = { readProtocol, handle, makeCert, items: () => items };
+window.__oop = controller({ p: 'o', filePrefix: 'Уд._ОПП_', ls: 'oopNum', code: 'ОПП' });
+window.__ot = controller({ p: 't', filePrefix: 'Уд._ОТ_', ls: 'otNum', code: 'ОТ' });
 })();
 </script>
 
