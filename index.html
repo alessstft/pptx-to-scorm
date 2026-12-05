@@ -584,7 +584,7 @@ aside.panel{position:sticky;top:calc(16px + env(safe-area-inset-top,0px));backgr
       <div class="step-h"><span class="n">3</span><h2>Данные для удостоверений</h2></div>
       <div class="field">
         <label for="tNum">Первый номер удостоверения</label>
-        <div class="hint" style="margin:-4px 0 12px">Например 034_ОТ_457 или просто 457 — номера проставятся автоматически: 034_ОТ_457, 034_ОТ_458, 034_ОТ_459… Последний номер запоминается в этом браузере.</div>
+        <div class="hint" style="margin:-4px 0 12px">Например 046_ОТ_457 или просто 457 — номера проставятся автоматически: 046_ОТ_457, 046_ОТ_458, 046_ОТ_459… Последний номер запоминается в этом браузере.</div>
         <input type="text" id="tNum" class="full">
       </div>
       <button class="go" id="tGo" type="button">Скачать удостоверения</button>
@@ -3208,11 +3208,11 @@ function tpl(){
 }
 function protoLine(num, d){ return d ? `Протокол № ${num} от «${d.d}» ${MONTHS_GEN[d.m - 1]} ${d.y} года` : `Протокол № ${num}`; }
 const fileSafe = s => s.replace(/["«»]/g, '').replace(/[^0-9A-Za-zА-Яа-яЁё]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
-function parseNumStart(v){
+function parseNumStart(v, defPrefix){
   const m = clean(v).match(/^(.*?)[\s_\-]?(\d+)$/);
   if (!m || !m[2]) return null;
   const pref = clean(m[1]).replace(/[\s_\-]+$/, '');
-  return { prefix: pref ? pref + '_' : '034_ОТ_', start: parseInt(m[2], 10) };
+  return { prefix: pref ? pref + '_' : defPrefix, start: parseInt(m[2], 10) };
 }
 async function makeDocx(it){
   const src = await tpl();
@@ -3239,7 +3239,7 @@ function controller(cfg){
     return `${cfg.filePrefix}${fileSafe(parts[0] || it.fio)}.docx`;
   }
   function nums(){
-    const s = parseNumStart(g('Num').value);
+    const s = parseNumStart(g('Num').value, cfg.defPrefix);
     let i = 0;
     for (const it of items) it.certNum = s ? s.prefix + (s.start + i++) : '';
     return s;
@@ -3344,8 +3344,8 @@ function controller(cfg){
   return { readProtocol, handle, makeDocx, items: () => items };
 }
 
-window.__oop = controller({ p: 'o', filePrefix: 'Уд._ОПП_', ls: 'oopNum', code: 'ОПП' });
-window.__ot = controller({ p: 't', filePrefix: 'Уд._ОТ_', ls: 'otNum', code: 'ОТ' });
+window.__oop = controller({ p: 'o', filePrefix: 'Уд._ОПП_', ls: 'oopNum', code: 'ОПП', defPrefix: '034_ОТ_' });
+window.__ot = controller({ p: 't', filePrefix: 'Уд._ОТ_', ls: 'otNum', code: 'ОТ', defPrefix: '046_ОТ_' });
 })();
 </script>
 
